@@ -1,57 +1,58 @@
-# Sample Hardhat 3 Project (`node:test` and `viem`)
+# Pozo SB
 
-This project showcases a Hardhat 3 project using the native Node.js test runner (`node:test`) and the `viem` library for Ethereum interactions.
+Ahorro rotativo (pandero) para comerciantes de San Bernardo, con una **reserva solidaria** que compensa a quienes sufren una inundación. Prototipo del hackathon Avalanche Fuji (IN3863). Todo funciona con AVAX de prueba, sin valor real.
 
-To learn more about Hardhat 3, please visit the [Getting Started guide](https://hardhat.org/docs/getting-started#getting-started-with-hardhat-3). To share your feedback, join our [Hardhat 3](https://hardhat.org/hardhat3-telegram-group) Telegram group or [open an issue](https://github.com/NomicFoundation/hardhat/issues/new) in our GitHub issue tracker.
+## El problema
 
-## Project Overview
+Los comerciantes de San Bernardo ahorran en grupo mediante panderos informales: dependen de la confianza en quien administra el dinero, y una inundación puede dejar a alguien sin capital sin red de apoyo. Pozo SB reemplaza al tercero de confianza por un contrato inteligente que aplica las reglas por sí solo.
 
-This example project includes:
+## Cómo funciona
 
-- A simple Hardhat configuration file.
-- Foundry-compatible Solidity unit tests.
-- TypeScript integration tests using [`node:test`](https://nodejs.org/api/test.html), the new Node.js native test runner, and [`viem`](https://viem.sh/).
-- Examples demonstrating how to connect to different types of networks, including locally simulating OP mainnet.
+- Participan 3 comerciantes. La cuota es de 0,01 AVAX.
+- Al unirse se pagan 2 cuotas: una es la **garantía** y la otra es la cuota de la ronda 1.
+- En cada ronda todos pagan una cuota y **cobra uno distinto**, en el orden en que se unieron.
+- El 10% de cada cuota va a la **reserva solidaria**. Si el administrador declara una inundación en un sector, cada comerciante de ese sector cobra una compensación fija de 0,002 AVAX.
+- Si alguien no paga a tiempo, su garantía cubre la cuota (una sola vez).
+- Al terminar, cada uno recupera su garantía restante y una parte de la reserva que no se usó.
+- El administrador no participa en el pozo y no puede mover dinero. Las reglas quedan fijas al desplegar.
 
-## Usage
+## Enlaces
 
-### Running Tests
+| Qué | Dónde |
+| --- | --- |
+| Demo | https://pozo-sb-eight.vercel.app |
+| Contrato (Avalanche Fuji, Chain ID 43113) | [`0x8f4837c107c2Bb62A2892933CB29f4e5D9E76590`](https://testnet.snowtrace.io/address/0x8f4837c107c2Bb62A2892933CB29f4e5D9E76590) |
+| Administrador | [`0x28c2E6371aC3d9270Cc6f2C497d9e3Aaeec46395`](https://testnet.snowtrace.io/address/0x28c2E6371aC3d9270Cc6f2C497d9e3Aaeec46395) |
 
-To run all the tests in the project, execute the following command:
+## Estructura
 
-```shell
-npx hardhat test
+- `contracts/PozoSB.sol`: el contrato (Solidity 0.8, Hardhat 3 con viem).
+- `ignition/modules/PozoSB.ts`: módulo de despliegue con los parámetros.
+- `ignition/deployments/chain-43113/`: registro del despliegue en Fuji.
+- `web/`: la página (Vite, TypeScript y viem) que conecta la wallet y usa el contrato.
+
+## Correrlo localmente
+
+Requiere Node.js 22 o superior y MetaMask con la red Avalanche Fuji (Chain ID 43113).
+
+```bash
+cd web
+npm install
+npm run dev
 ```
 
-You can also selectively run the Solidity or `node:test` tests:
+La dirección del contrato está en `web/src/config.ts` y se puede reemplazar con la variable `VITE_CONTRACT_ADDRESS`.
 
-```shell
-npx hardhat test solidity
-npx hardhat test nodejs
+## Desplegar tu propia copia
+
+```bash
+npm install
+npx hardhat keystore set FUJI_PRIVATE_KEY
+npx hardhat ignition deploy ignition/modules/PozoSB.ts --network fuji
 ```
 
-### Make a deployment to Sepolia
+Antes, cambia la dirección `admin` en `ignition/modules/PozoSB.ts` por la de tu cuenta. La clave privada queda en el almacén de Hardhat, fuera del repositorio. Usa siempre una wallet exclusiva de pruebas.
 
-This project includes an example Ignition module to deploy the contract. You can deploy this module to a locally simulated chain or to Sepolia.
+## Aviso
 
-To run the deployment to a local chain:
-
-```shell
-npx hardhat ignition deploy ignition/modules/Counter.ts
-```
-
-To run the deployment to Sepolia, you need an account with funds to send the transaction. The provided Hardhat configuration includes a Configuration Variable called `SEPOLIA_PRIVATE_KEY`, which you can use to set the private key of the account you want to use.
-
-You can set the `SEPOLIA_PRIVATE_KEY` variable using the `hardhat-keystore` plugin or by setting it as an environment variable.
-
-To set the `SEPOLIA_PRIVATE_KEY` config variable using `hardhat-keystore`:
-
-```shell
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-```
-
-After setting the variable, you can run the deployment with the Sepolia network:
-
-```shell
-npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
-```
+Prototipo no auditado. No usar con dinero real.
