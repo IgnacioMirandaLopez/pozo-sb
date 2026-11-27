@@ -22,6 +22,7 @@ Los comerciantes de San Bernardo ahorran en grupo mediante panderos informales: 
 | --- | --- |
 | Demo | https://pozo-sb-eight.vercel.app |
 | Contrato (Avalanche Fuji, Chain ID 43113) | [`0x8f4837c107c2Bb62A2892933CB29f4e5D9E76590`](https://testnet.snowtrace.io/address/0x8f4837c107c2Bb62A2892933CB29f4e5D9E76590) |
+| Transacción de creación (Success) | [`0xd5e57a…b575`](https://testnet.snowtrace.io/tx/0xd5e57a7af96afae09db288e5a37906c2fb268c74dbbedab52c4cf3f64295b575) |
 | Administrador | [`0x28c2E6371aC3d9270Cc6f2C497d9e3Aaeec46395`](https://testnet.snowtrace.io/address/0x28c2E6371aC3d9270Cc6f2C497d9e3Aaeec46395) |
 
 ## Estructura
@@ -42,6 +43,15 @@ npm run dev
 ```
 
 La dirección del contrato está en `web/src/config.ts` y se puede reemplazar con la variable `VITE_CONTRACT_ADDRESS`.
+
+## Pruebas del contrato
+
+```bash
+npm install
+npx hardhat test
+```
+
+17 pruebas automáticas en `test/PozoSB.ts`: unirse, rondas y cobro, garantía que cubre una cuota impaga, cierre del pozo, inundaciones y compensación.
 
 ## Desplegar tu propia copia
 
